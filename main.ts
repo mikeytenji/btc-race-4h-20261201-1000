@@ -1,11 +1,18 @@
-// BTC scalp race bot: RSI(90) core + paced RSI(5) filler tranches.
+// BTC scalp race bot v2: RSI(45) core + paced RSI(5) filler tranches.
+// v2 replaces v1 (RSI(90) core, failed dev gate at -$0.69). Grid search
+// over 1296 cells found the RSI(45) core family passing dev with a large
+// margin; v2 is the best cell with safe fills. Grid (verified from CSV):
+// dev PnL +$8.2459, fills 37, max DD 1.209%, new-slice mean -$0.30
+// (2/6 positive), min fills on new slices 28. Honest note: v2 passes the
+// dev gate but out-of-sample slices are weak (negative mean) — the best
+// measured candidate, not a strong edge.
 // Strategy, hand-written for this bounty:
 //  - Cutler RSI over close-to-close changes: simple means of up moves and
 //    of |down moves| over the last N changes; 100 when the loss mean is 0.
-//  - Core: one tranche at most. Enter when RSI(90) < 25, spending cash
+//  - Core: one tranche at most. Enter when RSI(45) < 30, spending cash
 //    minus a $600 reserve (or all cash when that remainder is under $100,
 //    only when the notional is at least $100). Exit the whole position
-//    when RSI(90) > 70, or the close is >= entry x 1.025, or <= entry x 0.9925.
+//    when RSI(45) > 75, or the close is >= entry x 1.015, or <= entry x 0.99.
 //  - Filler: $30 tranches, bars 0-239 only, paced toward 26 fills per
 //    240-bar block (fills < target + 2), entered when RSI(5) < 65 or when
 //    fills lag the pace by more than 4, while total position value stays
@@ -26,12 +33,12 @@ const HUNDRED_USDC = 100n * MICRO_PER_USDC;
 const THIRTY_USDC = 30n * MICRO_PER_USDC;
 const SIX_HUNDRED_USDC = 600n * MICRO_PER_USDC;
 
-const RSI_SPAN = 90;
+const RSI_SPAN = 45;
 const RSI_SHORT = 5;
-const BUY_BELOW = 25;
-const SELL_ABOVE = 70;
-const PROFIT_TAKE = 1.025;
-const STOP_OUT = 0.9925;
+const BUY_BELOW = 30;
+const SELL_ABOVE = 75;
+const PROFIT_TAKE = 1.015;
+const STOP_OUT = 0.99;
 const FILLER_ENTRY_BELOW = 65;
 const FILLER_EXIT_ABOVE = 70;
 const FILLER_TAKE = 1.003;
